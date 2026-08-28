@@ -1,0 +1,46 @@
+services:
+  mongodb:
+    image: mongo:6
+    container_name: local-mongodb-service
+    ports:
+      - "27017:27017"
+    restart: always
+
+  backend-dev:
+    build: ./backend/dev
+    container_name: backend-dev-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - MONGO_URI=mongodb://mongodb:27017/dev_tickets
+    depends_on:
+      - mongodb
+    restart: always
+
+  backend-prod:
+    build: ./backend/prod
+    container_name: backend-prod-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - MONGO_URI=mongodb://mongodb:27017/prod_tickets
+    depends_on:
+      - mongodb
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-view-service
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DEV_BACKEND_URL=http://backend-dev:3001
+      - PROD_BACKEND_URL=http://backend-prod:3002
+    restart: always
+    depends_on:
+      - backend-dev
+      - backend-prod
+
